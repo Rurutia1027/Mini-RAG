@@ -1,0 +1,45 @@
+name: minirag
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: minirag-postgres
+    environment:
+      POSTGRES_DB: minirag
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d minirag"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  elasticsearch:
+    build:
+      context: ./docker/elasticsearch
+    image: minirag-elasticsearch:8.17.10
+    container_name: minirag-elasticsearch
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      xpack.security.http.ssl.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200 >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+volumes:
+  pgdata:
+  esdata:
