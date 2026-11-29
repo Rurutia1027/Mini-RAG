@@ -24,12 +24,12 @@ public class RerankService {
     private final RestClient restClient;
     private final String apiKey;
 
-    public RerankService(RAGProperties ragProperties, RestClient restClient,
+    public RerankService(RAGProperties ragProperties,
                          @Value("${spring.ai.openai.api-key:}")
                          String apiKey) {
         this.ragProperties = ragProperties;
-        this.restClient = restClient;
         this.apiKey = apiKey;
+        this.restClient = RestClient.builder().build();
     }
 
     public List<RerankItem> rerank(String query, List<String> documents, int topN) {

@@ -9,7 +9,10 @@ import org.springframework.ai.rag.postretrieval.document.DocumentPostProcessor;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 @Slf4j
 @Component
@@ -45,7 +48,7 @@ public class RerankDocumentPostProcessor implements DocumentPostProcessor {
         }
 
         if (!ragProperties.isRerankEnabled()) {
-            List<Document> kept = fallbackByVectorStore(validCandidates, safeTopN);
+            List<Document> kept = fallbackByVectorScore(validCandidates, safeTopN);
             log.info("[Rerank] disabled, kept {} documents by retrieval score", kept.size());
             return kept;
         }
@@ -73,23 +76,44 @@ public class RerankDocumentPostProcessor implements DocumentPostProcessor {
     private List<Document> pickByRerankResults(List<Document> candidates,
                                                List<RerankService.RerankItem> results,
                                                int topN) {
-        // TODO
-        return List.of();
+        if (results == null || results.isEmpty()) {
+            return List.of();
+        }
+
+        List<Document> picked = new ArrayList<>();
+        Set<Integer> seen = new LinkedHashSet<>();
+        for (RerankService.RerankItem result : results) {
+            int index = result.index();
+            if (index < 0 || index >= candidates.size() || !seen.add(index)) {
+                continue;
+            }
+            picked.add(candidates.get(index));
+            if (picked.size() >= topN) {
+                break;
+            }
+        }
+        return picked;
     }
 
     private List<Document> fallbackByVectorScore(List<Document> candidates, int topN) {
-        // TODO
-        return List.of();
+        return candidates.stream()
+                .sorted(Comparator.comparingDouble(this::vectorScore).reversed())
+                .limit(topN)
+                .toList();
     }
 
-    private double vectorStore(Document document) {
-        // TODO
-        return 0.0;
+    private double vectorScore(Document document) {
+        if (document == null || document.getScore() == null) {
+            return 0.0;
+        }
+        return document.getScore();
     }
 
     private String safeText(Document document) {
-        // TODO
-        return new String();
+        if (document == null || document.getText() == null) {
+            return "";
+        }
+        return document.getText().trim();
     }
 
     private String truncate(String value, int maxLen) {
