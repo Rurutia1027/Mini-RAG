@@ -27,27 +27,34 @@ public class ExchangeRateTool {
 
     @McpTool(
             name = "queryExchangeRate",
-            description = "Check currency exchange rates; supports conversions between currencies including the Chinese Yuan, US Dollar, Euro, British Pound, Japanese Yen, Hong Kong Dollar, South Korean Won, and more."
+            description = "Convert an amount between currencies. Supported codes: CNY, USD, EUR, GBP, JPY, HKD, KRW."
     )
     public Response queryExchangeRate(
-            @McpToolParam(description = "") String from,
-            @McpToolParam(description = "") String to,
-            @McpToolParam(required = false, description = "")
+            @McpToolParam(description = "Source currency code, for example: CNY, USD, EUR, GBP, JPY, HKD, KRW")
+            String from,
+            @McpToolParam(description = "Target currency code, for example: CNY, USD, EUR, GBP, JPY, HKD, KRW")
+            String to,
+            @McpToolParam(required = false, description = "Amount to convert. Defaults to 1.")
             BigDecimal amount
     ) {
-        log.info("Query rate: {} -> {}", from, to);
-        String fromUpper = from.toUpperCase();
-        String toUpper = to.toUpperCase();
+        log.info("Query exchange rate: {} -> {}, amount={}", from, to, amount);
+        if (from == null || from.isBlank() || to == null || to.isBlank()) {
+            return error("Source and target currency codes are required.");
+        }
+
+        String fromUpper = from.trim().toUpperCase();
+        String toUpper = to.trim().toUpperCase();
         BigDecimal queryAmount = amount != null ? amount : BigDecimal.ONE;
+        if (queryAmount.signum() < 0) {
+            return error("Amount must be zero or positive.");
+        }
 
         if (!EXCHANGE_RATES.containsKey(fromUpper)) {
-            return new Response("error", "Not support type: " + from,
-                    null, null, null, null);
+            return error("Unsupported source currency: " + from + ". " + supportedCurrencies());
         }
 
         if (!EXCHANGE_RATES.containsKey(toUpper)) {
-            return new Response("error", "Not support type: " + to,
-                    null, null, null, null);
+            return error("Unsupported target currency: " + to + ". " + supportedCurrencies());
         }
 
         BigDecimal fromRate = EXCHANGE_RATES.get(fromUpper);
@@ -60,6 +67,14 @@ public class ExchangeRateTool {
                         RoundingMode.HALF_UP), toUpper);
 
         return new Response("success", message, fromUpper, toUpper, rate, result);
+    }
+
+    private static Response error(String message) {
+        return new Response("error", message, null, null, null, null);
+    }
+
+    private static String supportedCurrencies() {
+        return "Supported codes: CNY, USD, EUR, GBP, JPY, HKD, KRW.";
     }
 
     public record Response(
