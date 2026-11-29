@@ -1,4 +1,4 @@
-# Mini-RAG
+# Mini-RAG | [![CI](https://github.com/Rurutia1027/Mini-RAG/actions/workflows/ci.yml/badge.svg)](https://github.com/Rurutia1027/Mini-RAG/actions/workflows/ci.yml)
 
 A small RAG app for an internal knowledge base. Upload a document, then ask questions against a named knowledge base. The answer streams back.
 
