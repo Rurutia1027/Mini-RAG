@@ -4,6 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tus.ai.minirag.config.RAGProperties;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -15,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 public class RerankService {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
@@ -23,9 +26,12 @@ public class RerankService {
     private final RestClient restClient;
     private final String apiKey;
 
-    public RerankService(RAGProperties ragProperties) {
+    public RerankService(RAGProperties ragProperties,
+                         @Value("${DASHSCOPE_API_KEY:}") String dashscopeApiKey) {
         this.ragProperties = ragProperties;
-        this.apiKey = ragProperties.getRerankApiKey();
+        // An empty RERANK_API_KEY must not block the shared Bailian key.
+        String configured = ragProperties.getRerankApiKey();
+        this.apiKey = StringUtils.hasText(configured) ? configured.trim() : dashscopeApiKey;
         this.restClient = RestClient.builder().build();
     }
 
@@ -50,6 +56,9 @@ public class RerankService {
 
     private Map<String, Object> buildRequest(String query, List<String> documents, int topN) {
         int safeTopN = Math.max(1, Math.min(topN, documents.size()));
+        log.info("[Rerank] calling model={} endpoint={} documents={} topN={}",
+                ragProperties.getRerankModel(), ragProperties.getRerankEndpoint(),
+                documents.size(), safeTopN);
 
         Map<String, Object> request = new LinkedHashMap<>();
         request.put("model", ragProperties.getRerankModel());

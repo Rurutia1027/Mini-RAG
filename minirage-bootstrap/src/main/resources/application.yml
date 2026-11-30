@@ -50,10 +50,13 @@ app:
   rag:
     rewrite-model: ${RAG_REWRITE_MODEL:}
     answer-model: ${RAG_ANSWER_MODEL:}
-    rerank-enabled: false
+    # Retrieval calls Bailian qwen3-rerank after hybrid search.
+    # The console shows .../compatible-mode/v1. Rerank is the sibling path below, not that URL.
+    # RERANK_API_KEY is optional. When it is empty, rerank uses DASHSCOPE_API_KEY.
+    rerank-enabled: true
     rerank-model: ${RERANK_MODEL:qwen3-rerank}
-    rerank-endpoint: ${RERANK_ENDPOINT:https://dashscope.aliyuncs.com/compatible-api/v1/reranks}
-    rerank-api-key: ${DASHSCOPE_API_KEY:}
+    rerank-endpoint: ${RERANK_ENDPOINT:https://ws-i186vs4q09d1pghu.cn-beijing.maas.aliyuncs.com/compatible-api/v1/reranks}
+    rerank-api-key: ${RERANK_API_KEY:${DASHSCOPE_API_KEY:}}
     retrieve-top-k: 8
     rerank-top-n: 4
     rerank-max-document-chars: 12000

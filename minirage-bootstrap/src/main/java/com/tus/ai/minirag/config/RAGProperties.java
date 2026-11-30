@@ -16,6 +16,11 @@ public class RAGProperties {
     private String answerModel;
     private String rerankModel;
     private String rerankEndpoint;
+    /**
+     * Bailian key sent to the rerank endpoint. No separate key is required:
+     * {@code app.rag.rerank-api-key} defaults to {@code DASHSCOPE_API_KEY}.
+     * Set {@code RERANK_API_KEY} only when rerank should use a different key.
+     */
     private String rerankApiKey;
     private boolean rerankEnabled = false;
 
