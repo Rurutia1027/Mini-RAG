@@ -4,7 +4,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tus.ai.minirag.config.RAGProperties;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -24,11 +23,9 @@ public class RerankService {
     private final RestClient restClient;
     private final String apiKey;
 
-    public RerankService(RAGProperties ragProperties,
-                         @Value("${spring.ai.openai.api-key:}")
-                         String apiKey) {
+    public RerankService(RAGProperties ragProperties) {
         this.ragProperties = ragProperties;
-        this.apiKey = apiKey;
+        this.apiKey = ragProperties.getRerankApiKey();
         this.restClient = RestClient.builder().build();
     }
 

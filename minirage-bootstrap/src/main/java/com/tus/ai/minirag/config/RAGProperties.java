@@ -16,6 +16,7 @@ public class RAGProperties {
     private String answerModel;
     private String rerankModel;
     private String rerankEndpoint;
+    private String rerankApiKey;
     private boolean rerankEnabled = false;
 
     @Min(1)

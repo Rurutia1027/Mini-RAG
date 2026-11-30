@@ -31,6 +31,12 @@ public class RerankDocumentPostProcessor implements DocumentPostProcessor {
             return List.of();
         }
 
+        if (!ragProperties.isRerankEnabled()) {
+            log.info("[Rerank] disabled, leave retrieval order unchanged, documents={}",
+                    documents.size());
+            return documents;
+        }
+
         int safeTopN = Math.max(1, ragProperties.getRerankTopN());
         List<Document> validCandidates = new ArrayList<>();
         List<String> candidateTexts = new ArrayList<>();
@@ -45,12 +51,6 @@ public class RerankDocumentPostProcessor implements DocumentPostProcessor {
 
         if (validCandidates.isEmpty()) {
             return List.of();
-        }
-
-        if (!ragProperties.isRerankEnabled()) {
-            List<Document> kept = fallbackByVectorScore(validCandidates, safeTopN);
-            log.info("[Rerank] disabled, kept {} documents by retrieval score", kept.size());
-            return kept;
         }
 
         try {
