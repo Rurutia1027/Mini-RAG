@@ -17,6 +17,8 @@ One question runs in two stages: indexing, then answering.
 5. **Retrieval.** The question is rewritten for search, then embedded with the same model. Vector search and Elasticsearch keyword search run together, and the results are merged.
 6. **Conversation.** The chat model writes a streamed answer from those passages and keeps the session. Weather and exchange-rate questions call MCP tools. The tool result goes back to the model, which writes the final answer.
 
-<img width="1440" height="797" alt="Screenshot 2026-12-01 at 20 49 32" src="https://github.com/user-attachments/assets/2338cdfe-bb1f-4145-baa1-953355802b45" />
 
 <img width="1588" height="780" alt="Screenshot 2026-12-01 at 20 49 40" src="https://github.com/user-attachments/assets/b4414b56-ffaf-4f8b-9d38-00fdae48da0f" />
+
+<img width="1440" height="797" alt="Screenshot 2026-12-01 at 20 49 32" src="https://github.com/user-attachments/assets/2338cdfe-bb1f-4145-baa1-953355802b45" />
+
