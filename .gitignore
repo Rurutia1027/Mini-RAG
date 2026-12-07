@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+/docs/github-issue-rag-evaluation.md
+/docs/note.md
+/docs/rag-evaluation-design.md

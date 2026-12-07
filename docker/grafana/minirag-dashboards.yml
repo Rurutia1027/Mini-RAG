@@ -1,0 +1,12 @@
+apiVersion: 1
+
+providers:
+  - name: "MiniRAG"
+    orgId: 1
+    folder: ""
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /otel-lgtm/tinyrag-dashboards
+      foldersFromFilesStructure: false
