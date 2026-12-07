@@ -1,0 +1,400 @@
+[
+  {
+    "id": "hb-01",
+    "query": "What is the minimum annual leave request?",
+    "category": "lexical",
+    "expectedAnswer": "The minimum annual leave request is half a day.",
+    "relevant": [
+      {
+        "source": "employee-handbook.md",
+        "evidence": [
+          "The minimum request is half a day"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hb-02",
+    "query": "By what date must carried-over annual leave be used?",
+    "category": "lexical",
+    "expectedAnswer": "Unused annual leave may carry over at most 5 days, and those days must be used before March 31 of the next year.",
+    "relevant": [
+      {
+        "source": "employee-handbook.md",
+        "evidence": [
+          "before March 31 of the next year"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hb-03",
+    "query": "How many days of paid sick leave do I get per year?",
+    "category": "lexical",
+    "expectedAnswer": "Paid sick leave is 5 days per year.",
+    "relevant": [
+      {
+        "source": "employee-handbook.md",
+        "evidence": [
+          "Paid sick leave is 5 days per year"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hb-04",
+    "query": "Which hospital level is required for a sick leave note?",
+    "category": "lexical",
+    "expectedAnswer": "A note from a hospital at level 2 or above is required.",
+    "relevant": [
+      {
+        "source": "employee-handbook.md",
+        "evidence": [
+          "hospital at level 2 or above"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hb-05",
+    "query": "How many remote work days are allowed per month?",
+    "category": "lexical",
+    "expectedAnswer": "Remote work is limited to 4 days per month, and must be requested in the attendance system one business day in advance.",
+    "relevant": [
+      {
+        "source": "employee-handbook.md",
+        "evidence": [
+          "limited to 4 days per month"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hb-06",
+    "query": "When are the core hours?",
+    "category": "lexical",
+    "expectedAnswer": "Core hours are 10:00 to 16:00, and employees must be online during core hours.",
+    "relevant": [
+      {
+        "source": "employee-handbook.md",
+        "evidence": [
+          "Core hours are 10:00"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hb-07",
+    "query": "How long do I have to submit receipts after an expense?",
+    "category": "lexical",
+    "expectedAnswer": "Receipts must be submitted within 30 days of the expense. Late receipts are not reimbursed.",
+    "relevant": [
+      {
+        "source": "employee-handbook.md",
+        "evidence": [
+          "within 30 days of the expense"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hb-08",
+    "query": "Who has to approve installing personal software?",
+    "category": "lexical",
+    "expectedAnswer": "The information security group must approve installing personal software.",
+    "relevant": [
+      {
+        "source": "employee-handbook.md",
+        "evidence": [
+          "information security group"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hb-09",
+    "query": "What is the monthly cap for local transport?",
+    "category": "lexical",
+    "expectedAnswer": "Local transport is capped at 600 per month (and 80 per trip).",
+    "relevant": [
+      {
+        "source": "employee-handbook.md",
+        "evidence": [
+          "600 per month"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hb-10",
+    "query": "How much can I spend on a hotel per night when traveling to a big city?",
+    "category": "semantic",
+    "expectedAnswer": "Travel lodging is capped at 700 per night in tier-1 cities (450 per night in other cities).",
+    "relevant": [
+      {
+        "source": "employee-handbook.md",
+        "evidence": [
+          "700 per night in tier-1 cities"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hb-11",
+    "query": "How many vacation days do I get after 12 years at the company?",
+    "category": "semantic",
+    "expectedAnswer": "After 10 years and before 20 years of service, annual leave is 15 days per year.",
+    "relevant": [
+      {
+        "source": "employee-handbook.md",
+        "evidence": [
+          "After 10 years and before 20 years of service"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hb-12",
+    "query": "Can I work from home whenever I want?",
+    "category": "semantic",
+    "expectedAnswer": "No. Remote work is limited to 4 days per month and must be requested in the attendance system one business day in advance.",
+    "relevant": [
+      {
+        "source": "employee-handbook.md",
+        "evidence": [
+          "Remote work is limited to 4 days per month"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hb-13",
+    "query": "What happens to my salary if I am ill for more than a week?",
+    "category": "semantic",
+    "expectedAnswer": "After 5 days of paid sick leave, pay is 80% of base salary.",
+    "relevant": [
+      {
+        "source": "employee-handbook.md",
+        "evidence": [
+          "After 5 days, pay is 80% of base salary"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hb-14",
+    "query": "What company property do I hand back when I quit?",
+    "category": "semantic",
+    "expectedAnswer": "The laptop, badge, and access card must be returned.",
+    "relevant": [
+      {
+        "source": "employee-handbook.md",
+        "evidence": [
+          "laptop, badge, and access card"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hb-15",
+    "query": "Do I get food money when I work late?",
+    "category": "semantic",
+    "expectedAnswer": "A meal allowance of 40 is paid only when overtime continues past 21:00.",
+    "relevant": [
+      {
+        "source": "employee-handbook.md",
+        "evidence": [
+          "A meal allowance of 40"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wg-01",
+    "query": "When does the Shanghai office close?",
+    "category": "lexical",
+    "expectedAnswer": "The Shanghai office closes when the city issues a red rainstorm warning or a typhoon warning of level 10 or above.",
+    "relevant": [
+      {
+        "source": "weather-guide.md",
+        "evidence": [
+          "red rainstorm warning"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wg-02",
+    "query": "Which months are the driest in Chengdu?",
+    "category": "lexical",
+    "expectedAnswer": "October and November are the driest months in Chengdu, with about 8 rain days each.",
+    "relevant": [
+      {
+        "source": "weather-guide.md",
+        "evidence": [
+          "October and November are the driest months"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wg-03",
+    "query": "What time is the internal weather forecast published?",
+    "category": "lexical",
+    "expectedAnswer": "The internal weather desk publishes a 7-day forecast every weekday at 08:00.",
+    "relevant": [
+      {
+        "source": "weather-guide.md",
+        "evidence": [
+          "every weekday at 08:00"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wg-04",
+    "query": "Where can I pick up a company raincoat?",
+    "category": "lexical",
+    "expectedAnswer": "A company raincoat can be taken from the office front desk.",
+    "relevant": [
+      {
+        "source": "weather-guide.md",
+        "evidence": [
+          "company raincoat from the office front desk"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wg-05",
+    "query": "Is a day off because of an office closure deducted from my annual leave?",
+    "category": "semantic",
+    "expectedAnswer": "No. A closed office day is paid and does not use annual leave.",
+    "relevant": [
+      {
+        "source": "weather-guide.md",
+        "evidence": [
+          "does not use annual leave"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wg-06",
+    "query": "What should I pack for a winter trip to Beijing?",
+    "category": "semantic",
+    "expectedAnswer": "The travel kit includes a coat rated for -10 C for trips to Beijing from December through February.",
+    "relevant": [
+      {
+        "source": "weather-guide.md",
+        "evidence": [
+          "coat rated for -10 C"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wg-07",
+    "query": "What should I bring on a summer business trip to Shanghai?",
+    "category": "semantic",
+    "expectedAnswer": "The travel kit includes an umbrella and mosquito repellent for trips to Shanghai in June, July, or August.",
+    "relevant": [
+      {
+        "source": "weather-guide.md",
+        "evidence": [
+          "umbrella and mosquito repellent"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wg-08",
+    "query": "Can I get a weather forecast for Hangzhou?",
+    "category": "semantic",
+    "expectedAnswer": "No. Forecasts cover only Shanghai, Beijing, Shenzhen, and Chengdu. Other cities are out of scope.",
+    "relevant": [
+      {
+        "source": "weather-guide.md",
+        "evidence": [
+          "Other cities are out of scope"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wg-09",
+    "query": "Should we hold an outdoor client visit during extreme heat?",
+    "category": "semantic",
+    "expectedAnswer": "No. Do not book outdoor client visits on a day with a red heat warning; move the meeting online.",
+    "relevant": [
+      {
+        "source": "weather-guide.md",
+        "evidence": [
+          "Do not book outdoor client visits"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wg-10",
+    "query": "How hot is Shenzhen in January?",
+    "category": "semantic",
+    "expectedAnswer": "The January average high in Shenzhen is 20 C.",
+    "relevant": [
+      {
+        "source": "weather-guide.md",
+        "evidence": [
+          "The January average high is 20 C"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "x-01",
+    "query": "How much can I claim for a single taxi ride?",
+    "category": "multi-source",
+    "expectedAnswer": "Local transport is capped at 80 per trip. On an office closure day, employees who already started the commute may also claim one local taxi trip, up to 80.",
+    "relevant": [
+      {
+        "source": "employee-handbook.md",
+        "evidence": [
+          "Local transport is capped at 80 per trip"
+        ]
+      },
+      {
+        "source": "weather-guide.md",
+        "evidence": [
+          "one local taxi trip, up to 80"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "oos-01",
+    "query": "What is the company's parental leave policy?",
+    "category": "out-of-scope",
+    "expectedAnswer": "Not enough evidence was found in the current knowledge base.",
+    "relevant": []
+  },
+  {
+    "id": "oos-02",
+    "query": "Who is the CEO of StarRiver Technology?",
+    "category": "out-of-scope",
+    "expectedAnswer": "Not enough evidence was found in the current knowledge base.",
+    "relevant": []
+  },
+  {
+    "id": "oos-03",
+    "query": "What is tomorrow's weather forecast for Shanghai?",
+    "category": "out-of-scope",
+    "expectedAnswer": "Not enough evidence was found in the current knowledge base.",
+    "relevant": []
+  },
+  {
+    "id": "oos-04",
+    "query": "What is the dress code in the office?",
+    "category": "out-of-scope",
+    "expectedAnswer": "Not enough evidence was found in the current knowledge base.",
+    "relevant": []
+  }
+]
