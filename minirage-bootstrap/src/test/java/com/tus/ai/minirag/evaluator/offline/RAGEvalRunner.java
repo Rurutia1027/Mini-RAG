@@ -192,18 +192,27 @@ class RAGEvalRunner {
                         " which rules out LLM randomness.");
             }
 
-            EvalReport.RunInfo into = new EvalReport.RunInfo(
+            EvalReport.RunInfo info = new EvalReport.RunInfo(
                     (int) corpusChunks.stream().map(d -> d.getMetadata().get("source")).distinct().count(),
-                    corpusChunks.size(), ragProperties.getChunkSize(),
-                    ragProperties.getMinChunkSizeChars(),
-                    ragProperties.getRerankTopN(), env.getProperty("spring.ai.openai" +
-                    ".embedding.options.model", "?"));
+                    corpusChunks.size(), ragProperties.getChunkSize(), ragProperties.getMinChunkSizeChars(),
+                    ragProperties.getRetrieveTopK(), ragProperties.getKeywordTopK(), ragProperties.getRrfK(),
+                    ragProperties.getRerankTopN(), env.getProperty("spring.ai.openai.embedding.options.model", "?"));
+
             String report = EvalReport.markdown(info, cases, outcomes, notes, PROD_DEFAULT);
             System.out.println(report);
             writeOutputs(info, cases, outcomes, report);
         } finally {
             cleanup();
         }
+    }
+
+    private void writeOutputs(EvalReport.RunInfo info, List<EvalCase> cases, Map<String, List<CaseOutcome>> outcomes, String report) {
+        
+    }
+
+    private Map<String, List<CaseOutcome>> runAll(List<EvalPipeline> pipelines, List<EvalCase> cases, List<Document> corpusChunks, ChatModel chatModel, boolean generationEnabled) {
+        Map<String, List<CaseOutcome>> o = null;
+        return o;
     }
 
 
