@@ -22,3 +22,9 @@ One question runs in two stages: indexing, then answering.
 
 <img width="1440" height="797" alt="Screenshot 2026-12-01 at 20 49 32" src="https://github.com/user-attachments/assets/2338cdfe-bb1f-4145-baa1-953355802b45" />
 
+
+## Evaluation Dashboard 
+<img width="1793" height="964" alt="Screenshot 2026-12-08 at 18 40 18" src="https://github.com/user-attachments/assets/115f0102-3d1c-4776-803d-5a4182ffb0fe" />
+
+
+
