@@ -46,7 +46,7 @@ public class ElasticsearchDocumentRepository {
             String analyzer = ragProperties.getEsAnalyzer();
             Map<String, Object> body = getStringObjectMap(analyzer);
             restClient.put()
-                    .uri("/{}", INDEX_NAME)
+                    .uri("/{index}", INDEX_NAME)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(gson.toJson(body))
                     .retrieve()

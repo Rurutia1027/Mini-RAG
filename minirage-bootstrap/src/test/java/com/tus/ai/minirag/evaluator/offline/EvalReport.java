@@ -212,10 +212,10 @@ public final class EvalReport {
         List<Sample> samples = new ArrayList<>();
         long inScope = cases.stream().filter(EvalCase::inScope).count();
 
-        samples.add(sample("tinyrag_eval_run_timestamp_seconds", Map.of(), runTimestampSeconds));
-        samples.add(sample("tinyrag_eval_cases", Map.of("kind", "in_scope"), inScope));
-        samples.add(sample("tinyrag_eval_cases", Map.of("kind", "out_of_scope"), cases.size() - inScope));
-        samples.add(sample("tinyrag_eval_config_info", Map.of(
+        samples.add(sample("minirag_eval_run_timestamp_seconds", Map.of(), runTimestampSeconds));
+        samples.add(sample("minirag_eval_cases", Map.of("kind", "in_scope"), inScope));
+        samples.add(sample("minirag_eval_cases", Map.of("kind", "out_of_scope"), cases.size() - inScope));
+        samples.add(sample("minirag_eval_config_info", Map.of(
                 "chunk_size", String.valueOf(info.chunkSize()),
                 "retrieve_top_k", String.valueOf(info.retrieveTopK()),
                 "keyword_top_k", String.valueOf(info.keywordTopK()),
@@ -235,24 +235,24 @@ public final class EvalReport {
                 }
                 RetrievalMetrics.Summary s = RetrievalMetrics.summarize(results);
                 for (int i = 0; i < RetrievalMetrics.HIT_KS.length; i++) {
-                    samples.add(sample("tinyrag_eval_retrieval_hit_ratio", Map.of("pipeline", pipeline,
+                    samples.add(sample("minirag_eval_retrieval_hit_ratio", Map.of("pipeline", pipeline,
                             "category", category, "k", String.valueOf(RetrievalMetrics.HIT_KS[i])), s.hitAtk()[i]));
                 }
-                samples.add(sample("tinyrag_eval_retrieval_recall_ratio", Map.of("pipeline", pipeline,
+                samples.add(sample("minirag_eval_retrieval_recall_ratio", Map.of("pipeline", pipeline,
                         "category", category, "k", String.valueOf(RetrievalMetrics.RECALL_K)), s.recallAtk()));
-                samples.add(sample("tinyrag_eval_retrieval_mrr", Map.of("pipeline", pipeline, "category", category), s.mrr()));
+                samples.add(sample("minirag_eval_retrieval_mrr", Map.of("pipeline", pipeline, "category", category), s.mrr()));
             }
 
             if (entry.getValue().stream().allMatch(o -> o.generation() != null)) {
                 GenerationMetrics.Summary g = GenerationMetrics.summarize(generationResults(entry.getValue()));
-                samples.add(sample("tinyrag_eval_generation_score", Map.of("pipeline", pipeline, "metric", "faithfulness"), g.faithfulnessAvg()));
-                samples.add(sample("tinyrag_eval_generation_score", Map.of("pipeline", pipeline, "metric", "relevancy"), g.relevancyAvg()));
-                samples.add(sample("tinyrag_eval_generation_score", Map.of("pipeline", pipeline, "metric", "correctness"), g.correctnessAvg()));
-                samples.add(sample("tinyrag_eval_generation_ratio", Map.of("pipeline", pipeline, "metric", "correct"), g.correctRate()));
-                samples.add(sample("tinyrag_eval_generation_ratio", Map.of("pipeline", pipeline, "metric", "hallucination"), g.hallucinationRate()));
-                samples.add(sample("tinyrag_eval_generation_ratio", Map.of("pipeline", pipeline, "metric", "false_refusal"), g.falseRefusalRate()));
-                samples.add(sample("tinyrag_eval_generation_ratio", Map.of("pipeline", pipeline, "metric", "oos_refusal"), g.ossRefusalRate()));
-                samples.add(sample("tinyrag_eval_judge_errors", Map.of("pipeline", pipeline), g.judgeErrors()));
+                samples.add(sample("minirag_eval_generation_score", Map.of("pipeline", pipeline, "metric", "faithfulness"), g.faithfulnessAvg()));
+                samples.add(sample("minirag_eval_generation_score", Map.of("pipeline", pipeline, "metric", "relevancy"), g.relevancyAvg()));
+                samples.add(sample("minirag_eval_generation_score", Map.of("pipeline", pipeline, "metric", "correctness"), g.correctnessAvg()));
+                samples.add(sample("minirag_eval_generation_ratio", Map.of("pipeline", pipeline, "metric", "correct"), g.correctRate()));
+                samples.add(sample("minirag_eval_generation_ratio", Map.of("pipeline", pipeline, "metric", "hallucination"), g.hallucinationRate()));
+                samples.add(sample("minirag_eval_generation_ratio", Map.of("pipeline", pipeline, "metric", "false_refusal"), g.falseRefusalRate()));
+                samples.add(sample("minirag_eval_generation_ratio", Map.of("pipeline", pipeline, "metric", "oos_refusal"), g.ossRefusalRate()));
+                samples.add(sample("minirag_eval_judge_errors", Map.of("pipeline", pipeline), g.judgeErrors()));
             }
         }
         return samples.stream().filter(s -> !Double.isNaN(s.value())).toList();

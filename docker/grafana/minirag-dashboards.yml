@@ -8,5 +8,5 @@ providers:
     disableDeletion: false
     editable: true
     options:
-      path: /otel-lgtm/tinyrag-dashboards
+      path: /otel-lgtm/minirag-dashboards
       foldersFromFilesStructure: false

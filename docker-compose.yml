@@ -40,6 +40,38 @@ services:
       retries: 20
       start_period: 40s
 
+  # Observability bundle (OpenTelemetry Collector + Prometheus + Loki + Tempo + Grafana in one image).
+  # Open http://localhost:3000 for the MiniRAG offline-eval dashboards (anonymous read-only; admin: admin/minirag).
+  # Eval metrics are pushed in over OTLP:
+  #   OTLP/gRPC  localhost:4317
+  #   OTLP/HTTP  http://localhost:4318
+  otel-lgtm:
+    image: grafana/otel-lgtm:latest
+    container_name: minirag-otel-lgtm
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: minirag
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      # The Grafana home page is the Chinese dashboard; switch to minirag-eval-en.json for English
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/minirag-dashboards/minirag-eval-zh.json
+    ports:
+      - "3000:3000"
+      - "4317:4317"
+      - "4318:4318"
+    volumes:
+      - ./docker/grafana/minirag-dashboards.yml:/otel-lgtm/grafana/conf/provisioning/dashboards/minirag.yaml:ro
+      - ./docker/grafana/dashboards:/otel-lgtm/minirag-dashboards:ro
+      # Persist Prometheus and Grafana data so the evaluation trend survives container restarts
+      - otel-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3000/api/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
 volumes:
   pgdata:
   esdata:
+  otel-data:

@@ -44,11 +44,19 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -63,13 +71,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
                 "spring.ai.model.moderation=none",
                 "spring.ai.mcp.client.enabled=false",
                 "app.rag.chunk-size=${eval.chunk-size:128}",
-                "app.rag.mini-chunk-size-chars=${eval.min-chunk-size-chars:64}"
+                "app.rag.min-chunk-size-chars=${eval.min-chunk-size-chars:64}"
         })
 class RAGEvalRunner {
     static final String EVAL_KB = "eval-retrieval";
     static final String PROD_DEFAULT = "rewrite+hybrid+score-topN";
     private static final String DEFAULT_OLTP_ENDPOINT = "http://localhost:4318";
     private static final String OLTP_INSTANCE = "local";
+    private static final String NO_CONTEXT = "(no relevant content was retrieved)";
 
     private static final String ES_INDEX = "minirag_chunks";
     private static final String DATASET = "eval/eval-dataset.json";
@@ -110,7 +119,7 @@ class RAGEvalRunner {
     @Import(ElasticsearchDocumentRepository.class)
     static class EvalConfig {
         @Bean
-        Tika tike() {
+        Tika tika() {
             return new Tika();
         }
 
@@ -167,7 +176,7 @@ class RAGEvalRunner {
             }
 
             CountingRerankService rerankService = buildRerankService();
-            if (rerankService != null) {
+            if (rerankService == null) {
                 notes.add("Rerank requires RERANK_MODEL, RERANK_ENDPOINT and API KEYs, " +
                         "reranking flow skip over");
             }
@@ -206,13 +215,126 @@ class RAGEvalRunner {
         }
     }
 
-    private void writeOutputs(EvalReport.RunInfo info, List<EvalCase> cases, Map<String, List<CaseOutcome>> outcomes, String report) {
-        
+    private void writeOutputs(EvalReport.RunInfo info, List<EvalCase> cases,
+                              Map<String, List<CaseOutcome>> outcomes, String report) throws Exception {
+        Path dir = Path.of("target", "eval");
+        Files.createDirectories(dir);
+        Files.writeString(dir.resolve("rag-eval-report.md"), report, StandardCharsets.UTF_8);
+
+        long nowNanos = System.currentTimeMillis() * 1_000_000L;
+        List<EvalReport.Sample> samples = EvalReport.samples(info, cases, outcomes, nowNanos / 1_000_000_000L);
+        Files.writeString(dir.resolve("rag-eval-metrics.otlp.json"),
+                OtlpMetricsPusher.toJson(samples, nowNanos, OLTP_INSTANCE), StandardCharsets.UTF_8);
+        System.out.println("Report written to: " + dir.resolve("rag-eval-report.md").toAbsolutePath());
+        System.out.println("Metrics written to: " + dir.resolve("rag-eval-metrics.otlp.json").toAbsolutePath());
+
+        String endpoint = env.getProperty("eval.otlp-endpoint", DEFAULT_OLTP_ENDPOINT);
+        if (!StringUtils.hasText(endpoint) || "off".equalsIgnoreCase(endpoint)) {
+            System.out.println("eval.otlp-endpoint=off: metrics are not pushed.");
+            return;
+        }
+        try {
+            OtlpMetricsPusher.push(endpoint, samples, nowNanos, OLTP_INSTANCE);
+            System.out.println("Metrics pushed to the OTLP receiver " + endpoint
+                    + ", dashboards: http://localhost:3000/d/minirag-eval-zh (Chinese), "
+                    + "http://localhost:3000/d/minirag-eval-en (English)");
+        } catch (Exception e) {
+            System.err.println("Metrics not pushed (the eval result is unaffected): connecting to " + endpoint
+                    + " failed. To view them on the Grafana dashboards, run `docker compose up -d otel-lgtm` first. Cause: "
+                    + e.getMessage());
+        }
     }
 
-    private Map<String, List<CaseOutcome>> runAll(List<EvalPipeline> pipelines, List<EvalCase> cases, List<Document> corpusChunks, ChatModel chatModel, boolean generationEnabled) {
-        Map<String, List<CaseOutcome>> o = null;
-        return o;
+    private Map<String, List<CaseOutcome>> runAll(List<EvalPipeline> pipelines,
+                                                  List<EvalCase> cases, List<Document> corpusChunks,
+                                                  ChatModel chatModel, boolean generationEnabled)
+            throws Exception {
+        AnswerGeneration answerGeneration = null;
+        LlmJudge judge = null;
+        if (generationEnabled) {
+            answerGeneration = new AnswerGeneration(chatModel,
+                    new ClassPathResource("prompts/answer-system.st"),
+                    new ClassPathResource("prompts/answer-user.st"),
+                    ragProperties.getAnswerModel());
+            judge = new LlmJudge(chatModel, env.getProperty("eval.judge-model",
+                    ragProperties.getAnswerModel()));
+        }
+
+        int concurrency = Integer.parseInt(env.getProperty("eval.concurrency", "4"));
+        ExecutorService executor = Executors.newFixedThreadPool(Math.max(1, concurrency));
+        Map<String, GenerationMetrics.GenerationResult> cache = new ConcurrentHashMap<>();
+        Map<String, List<CaseOutcome>> outcomes = new LinkedHashMap<>();
+
+        try {
+            for (EvalPipeline pipeline : pipelines) {
+                System.out.printf("[Eval] Running pipeline %s (%d cases)%n",
+                        pipeline.getName(), cases.size());
+                AnswerGeneration generator = answerGeneration;
+                LlmJudge llmJudge = judge;
+
+                List<Future<CaseOutcome>> futures = new ArrayList<>();
+                for (EvalCase evalCase : cases) {
+                    futures.add(executor.submit(() -> runCase(pipeline, evalCase,
+                            corpusChunks, generator, llmJudge, cache)));
+                }
+                List<CaseOutcome> list = new ArrayList<>();
+                for (Future<CaseOutcome> future : futures) {
+                    list.add(future.get());
+                }
+                outcomes.put(pipeline.getName(), list);
+            }
+        } finally {
+            executor.shutdown();
+        }
+
+        return outcomes;
+    }
+
+    private CaseOutcome runCase(EvalPipeline pipeline, EvalCase evalCase,
+                                List<Document> corpusChunks, AnswerGeneration generator,
+                                LlmJudge llmJudge, Map<String, GenerationMetrics.GenerationResult> cache) {
+        EvalPipeline.Retrieval retrieval = pipeline.retrieve(evalCase.query(), FILTER);
+        RetrievalMetrics.CaseResult metrics = evalCase.inScope()
+                ? RetrievalMetrics.evaluate(evalCase, retrieval.docs(), corpusChunks) : null;
+
+        GenerationMetrics.GenerationResult generationResult = null;
+        if (pipeline.generation() && generator != null) {
+            String key =
+                    evalCase.id() + "|" + retrieval.docs()
+                            .stream().map(Document::getId)
+                            .collect(Collectors.joining(","));
+            generationResult = cache.get(key);
+            if (generationResult == null) {
+                generationResult = generate(evalCase, retrieval.docs(), generator, llmJudge);
+                cache.put(key, generationResult);
+            }
+        }
+        return new CaseOutcome(evalCase, retrieval.rewrittenQuery(), retrieval.docs(),
+                metrics, generationResult);
+    }
+
+    private GenerationMetrics.GenerationResult generate(EvalCase evalCase,
+                                                        List<Document> docs,
+                                                        AnswerGeneration generator,
+                                                        LlmJudge judge) {
+        String answer;
+        try {
+            answer = generator.generate(evalCase.query(), docs);
+        } catch (Exception e) {
+            System.err.println("[Eval] Generation failed " + evalCase.id() + ": " + e.getMessage());
+            return new GenerationMetrics.GenerationResult(evalCase.inScope(), "(generation " +
+                    "failed: " + e.getMessage() + ")", null, null, null);
+        }
+        String context = docs.isEmpty() ? NO_CONTEXT : docs.stream()
+                .map(d -> "[" + d.getMetadata().get("source") + "]" + d.getText())
+                .collect(Collectors.joining("\n"));
+        GenerationMetrics.Score faithfulness = judge.faithfulness(context, answer);
+        GenerationMetrics.Score relevancy = judge.relevancy(evalCase.query(), answer);
+        GenerationMetrics.Score correctness = judge.correctness(evalCase.query(),
+                evalCase.expectedAnswer(), answer);
+
+        return new GenerationMetrics.GenerationResult(evalCase.inScope(), answer,
+                faithfulness, relevancy, correctness);
     }
 
 
@@ -299,7 +421,7 @@ class RAGEvalRunner {
         }
         esClient().post().uri("/{index}/_refresh", ES_INDEX).retrieve().toBodilessEntity();
 
-        assertEquals(total, esClient(),
+        assertEquals(total, esCount(),
                 "Chunks number we load from evaluation datasets not match with the chunks " +
                         "ingest to ES, BM25 will not perform correct, please check ES and TK" +
                         " works as expected");
@@ -366,6 +488,17 @@ class RAGEvalRunner {
         } catch (Exception e) {
             System.err.println("Failed to clean evaluation datasets in ES: " + e.getMessage());
         }
+    }
+
+    private long esCount() {
+        String response = esClient().post()
+                .uri("/{index}/_count", ES_INDEX)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(gson.toJson(esKbQuery()))
+                .retrieve()
+                .body(String.class);
+        Map<String, Object> result = gson.fromJson(response, MAP_TYPE);
+        return ((Number) result.get("count")).longValue();
     }
 
     private Map<String, Object> esKbQuery() {
